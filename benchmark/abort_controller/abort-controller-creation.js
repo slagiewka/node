@@ -5,7 +5,7 @@ const assert = require('node:assert');
 
 const bench = common.createBenchmark(main, {
   n: [1e6],
-  kind: ['AbortController', 'AbortSignal.timeout'],
+  kind: ['AbortController', 'AbortSignal.timeout', 'AbortSignal.any'],
 });
 
 function main({ n, kind }) {
@@ -24,6 +24,15 @@ function main({ n, kind }) {
         result = AbortSignal.timeout(1);
       bench.end(n);
       break;
+    case 'AbortSignal.any': {
+      const signals = [new AbortController().signal, new AbortController().signal];
+
+      bench.start();
+      for (let i = 0; i < n; i++)
+        result = AbortSignal.any(signals);
+      bench.end(n);
+      break;
+    }
     default:
       throw new Error('Invalid kind');
   }
